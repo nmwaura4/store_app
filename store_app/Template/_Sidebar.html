@@ -1,0 +1,105 @@
+<style>
+#store-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 252px !important;
+    min-width: 252px !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    z-index: 1000 !important;
+    padding: 20px 14px !important;
+    box-sizing: border-box !important;
+    background: #111827 !important;
+    color: #fff !important;
+}
+#store-sidebar .sidebar-brand {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin: 0 4px 18px !important;
+}
+#store-sidebar .sidebar-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 4px !important;
+    overflow: visible !important;
+    margin: 0 !important;
+}
+#store-sidebar .sidebar-nav a {
+    width: 224px !important;
+    min-height: 44px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    color: #cbd5e1 !important;
+    text-decoration: none !important;
+}
+#store-sidebar .sidebar-nav a.active,
+#store-sidebar .sidebar-nav a[aria-current="page"] {
+    background: #2563eb !important;
+    color: #fff !important;
+}
+#store-sidebar .sidebar-account {
+    width: 224px !important;
+    margin-top: auto !important;
+    display: block !important;
+}
+#store-sidebar .account-user {
+    display: flex !important;
+    flex-direction: row !important;
+}
+#store-sidebar .account-link {
+    display: block !important;
+    width: auto !important;
+}
+.app-content, .app-shell > .app-content { margin-left: 252px !important; }
+@media (max-width: 820px) {
+    #store-sidebar { width: 210px !important; min-width: 210px !important; }
+    .app-content, .app-shell > .app-content { margin-left: 210px !important; }
+    #store-sidebar .sidebar-nav a,
+    #store-sidebar .sidebar-account { width: 182px !important; }
+}
+</style>
+
+<aside id="store-sidebar" class="sidebar">
+    <div class="sidebar-brand">
+        <span class="brand-mark">SM</span>
+        <div><strong>Store Management</strong><small>Inventory system</small></div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active" aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{% url 'items' %}" {% if request.resolver_match.url_name == 'items' or request.resolver_match.url_name == 'home' %}class="active" aria-current="page"{% endif %}>Items</a>
+        <a href="{% url 'orders' %}" {% if request.resolver_match.url_name == 'orders' %}class="active" aria-current="page"{% endif %}>Requisitions</a>
+        {% if request.user.is_staff or request.user.is_superuser or request.user.store_profile.department|lower == 'procurement' %}
+        <a href="{% url 'departments' %}" {% if request.resolver_match.url_name == 'departments' %}class="active" aria-current="page"{% endif %}>Departments</a>
+        {% endif %}
+        <a href="{% url 'suppliers' %}" {% if request.resolver_match.url_name == 'suppliers' %}class="active" aria-current="page"{% endif %}>Suppliers</a>
+        {% if request.user.is_staff or request.user.is_superuser %}
+        <a href="{% url 'users' %}" {% if request.resolver_match.url_name == 'users' %}class="active" aria-current="page"{% endif %}>Users</a>
+        {% endif %}
+        <a href="{% url 'stocks' %}" {% if request.resolver_match.url_name == 'stocks' %}class="active" aria-current="page"{% endif %}>Stocks</a>
+        <a href="{% url 'report' %}" {% if request.resolver_match.url_name == 'report' %}class="active" aria-current="page"{% endif %}>Reports</a>
+    </nav>
+
+    <div class="sidebar-account">
+        {% if request.user.is_authenticated %}
+        <div class="account-user"><span class="account-avatar">{{ request.user.username|first|upper }}</span><div><strong>{{ request.user.username }}</strong><small>Signed in</small></div></div>
+        <a class="account-link" href="{% url 'profile' %}">Profile</a>
+        <a class="account-link logout-link" href="{% url 'logout' %}">Logout</a>
+        {% else %}
+        <a class="account-link" href="{% url 'login' %}">Sign in</a>
+        <a class="account-link" href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+</aside>

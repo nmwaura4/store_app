@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Orders</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+<main>
+    <header><div><h1>Department requisitions</h1><p class="muted">Register items for supply and track procurement readiness.</p></div></header>
+
+    {% for message in messages %}<p class="message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+
+    <datalist id="inventory-items">
+        {% for item in items %}<option value="{{ item.item_name }}">{% endfor %}
+    </datalist>
+
+    <section class="item-form" id="place-order" aria-label="Place department order">
+        <h2>Register items to be supplied</h2>
+        <form method="post" action="{% url 'orders' %}">
+            {% csrf_token %}
+            {% for field in form %}
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.name == 'item_name' %}
+                        <input type="text" name="item_name" id="id_item_name" list="inventory-items" value="{{ field.value|default:'' }}" placeholder="Select or enter an item" required>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                    {% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </label>
+            {% endfor %}
+            <div class="form-actions"><button type="submit" class="button">Register Requisition</button></div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="table-wrap"><table>
+            <thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Size</th><th>Department Raised From</th><th>Requested By</th><th>Status</th></tr></thead>
+            <tbody>{% for order in orders %}<tr>
+                <td><strong>{{ order.item_name }}</strong></td><td>{{ order.item_category|default:"—" }}</td><td>{{ order.quantity }}</td><td>{{ order.item_size|default:"—" }}</td><td>{{ order.department|default:"—" }}</td><td>{{ order.created_by.username|default:"—" }}</td>
+                <td>{% if can_manage_requisitions %}<form method="post" action="{% url 'update_order_status' order.id %}">{% csrf_token %}<select name="status" onchange="this.form.submit()">{% for value,label in order_status_choices %}<option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>{% else %}<strong>{{ order.get_status_display }}</strong>{% endif %}</td>
+            </tr>{% empty %}<tr><td class="empty" colspan="7">No requisitions have been registered yet.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+</main>
+</div>
+</div>
+</body>
+</html>

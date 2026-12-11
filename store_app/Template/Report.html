@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Store Report</title>
+	<link rel="stylesheet" href="/static/style.css">
+	<style>
+		:root { font-family: Arial, sans-serif; color: #172033; background: #f4f7fb; }
+		* { box-sizing: border-box; }
+		body { margin: 0; }
+		main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem; }
+		header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+		h1 { margin: 0 0 .4rem; }
+		.muted { color: #687386; }
+		button { border: 0; border-radius: .55rem; padding: .7rem 1rem; color: white; background: #2563eb; font-weight: 700; cursor: pointer; }
+		.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+		.card, .panel { padding: 1.2rem; border: 1px solid #e4e9f1; border-radius: .85rem; background: #fff; }
+		.card p { margin: 0; }
+		.card strong { display: block; margin-top: .5rem; font-size: 1.8rem; }
+		.panel { margin-bottom: 1.25rem; }
+		.panel h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+		.table-wrap { overflow-x: auto; }
+		table { width: 100%; border-collapse: collapse; }
+		th, td { padding: .75rem; border-bottom: 1px solid #e8edf4; text-align: left; }
+		th { color: #687386; font-size: .82rem; text-transform: uppercase; }
+		.empty { color: #687386; text-align: center; }
+		@media print {
+			:root { background: white; }
+			main { max-width: none; padding: 0; }
+			.no-print { display: none !important; }
+			.card, .panel { break-inside: avoid; }
+		}
+	</style>
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+	<main>
+		<header>
+			<div>
+				<h1>Store report</h1>
+				<p class="muted">Generated {{ generated_at|date:"M d, Y H:i" }}</p>
+			</div>
+			<button class="no-print" type="button" onclick="window.print()">Print report</button>
+		</header>
+
+		<section class="summary" aria-label="Report summary">
+			<article class="card"><p class="muted">Inventory items</p><strong>{{ item_count }}</strong></article>
+			<article class="card"><p class="muted">Units in stock</p><strong>{{ total_units }}</strong></article>
+			<article class="card"><p class="muted">Low-stock items (5 or fewer)</p><strong>{{ low_stock_count }}</strong></article>
+			<article class="card"><p class="muted">Orders</p><strong>{{ order_count }}</strong></article>
+		</section>
+
+		<section class="panel">
+			<h2>Inventory details</h2>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr><th>Item</th><th>Category</th><th>Quantity</th><th>Department Raised From</th></tr>
+					</thead>
+					<tbody>
+						{% for item in items %}
+						<tr>
+							<td>{{ item.item_name }}</td>
+							<td>{{ item.item_category|default:"—" }}</td>
+							<td>{{ item.quantity }}</td>
+							<td>{{ item.department|default:"—" }}</td>
+						</tr>
+						{% empty %}
+						<tr><td class="empty" colspan="4">No inventory items to report.</td></tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="panel">
+			<h2>Order details</h2>
+			<div class="table-wrap">
+				<table>
+					<thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Department Raised From</th><th>Status</th></tr></thead>
+					<tbody>
+						{% for order in orders %}
+						<tr>
+							<td>{{ order.item_name }}</td>
+							<td>{{ order.item_category|default:"—" }}</td>
+							<td>{{ order.quantity }}</td>
+							<td>{{ order.department|default:"—" }}</td>
+							<td>{{ order.get_status_display }}</td>
+						</tr>
+						{% empty %}
+						<tr><td class="empty" colspan="5">No orders to report.</td></tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+</div>
+</div>
+</body>
+</html>

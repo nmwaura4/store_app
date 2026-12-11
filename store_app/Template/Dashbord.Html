@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+    <main class="layout">
+        <header>
+            <div>
+                <h1>Store dashboard</h1>
+                <p class="subheading">A quick overview of your store.</p>
+            </div>
+            <a class="button" href="/report/">View report</a>
+        </header>
+
+        <section class="cards" aria-label="Store statistics">
+            <article class="card">
+                <p class="card-label">Items in inventory</p>
+                <p class="card-value">{{ item_count }}</p>
+            </article>
+            <article class="card">
+                <p class="card-label">Orders</p>
+                <p class="card-value">{{ order_count }}</p>
+            </article>
+            <article class="card">
+                <p class="card-label">Suppliers</p>
+                <p class="card-value">{{ supplier_count }}</p>
+            </article>
+            <article class="card">
+                <p class="card-label">Low-stock items (5 or fewer)</p>
+                <p class="card-value">{{ low_stock_count }}</p>
+            </article>
+            <article class="card">
+                <p class="card-label">Departments</p>
+                <p class="card-value">{{ department_count }}</p>
+            </article>
+        </section>
+
+        <section class="panel">
+            <h2>Recent inventory</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_items %}
+                        <tr>
+                            <td>{{ item.item_name }}</td>
+                            <td>{{ item.item_category|default:"—" }}</td>
+                            <td>{{ item.quantity }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td class="empty" colspan="3">No inventory items yet. Add them on the <a href="{% url 'items' %}">items page</a>.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</div>
+</body>
+</html>

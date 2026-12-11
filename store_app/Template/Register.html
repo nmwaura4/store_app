@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Register</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main><section class="panel" style="max-width:520px;margin:3rem auto"><h1>Create account</h1>
+<form method="post" class="item-form">
+{% csrf_token %}{% for field in form %}<label>{{ field.label }}{{ field }}{% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}</label>{% endfor %}
+<div class="form-actions"><button type="submit" class="button">Register</button></div>
+</form><p>Already registered? <a href="{% url 'login' %}">Sign in</a></p></section></main></body></html>

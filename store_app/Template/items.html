@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Items</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        :root {
+            --ink: #172033;
+            --muted: #687386;
+            --line: #e4e9f1;
+            --surface: #ffffff;
+            --page: #f4f7fb;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --low-stock: #b45309;
+            --low-stock-bg: #fff7ed;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, Arial, sans-serif; }
+        .layout { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+        nav { display: flex; align-items: center; gap: .35rem; margin-bottom: 2rem; }
+        nav a { color: var(--muted); text-decoration: none; padding: .55rem .75rem; border-radius: .55rem; font-weight: 700; }
+        nav a:hover, nav a.active { color: var(--primary); background: #eaf1ff; }
+        header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+        h1 { margin: 0 0 .35rem; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+        .subheading { margin: 0; color: var(--muted); }
+        .button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: .7rem 1rem; border: 0; border-radius: .65rem; background: var(--primary); color: #fff; font-weight: 750; text-decoration: none; }
+        .button:hover { background: var(--primary-dark); }
+        .item-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); }
+        .item-form h2 { grid-column: 1 / -1; margin: 0; font-size: 1.05rem; }
+        .item-form form { display: contents; }
+        .item-form label { display: grid; gap: .38rem; color: var(--muted); font-size: .88rem; font-weight: 700; }
+        .item-form input { width: 100%; min-height: 44px; border: 1px solid #cbd5e1; border-radius: .55rem; background: #fff; color: var(--ink); font: inherit; padding: 0 .8rem; }
+        .item-form input:focus { outline: 3px solid #bfdbfe; border-color: var(--primary); }
+        .form-actions { display: flex; align-items: end; }
+        .form-actions .button { width: 100%; }
+        .form-error, .message-error { color: #b91c1c; }
+        .message-success { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: .55rem; background: #ecfdf5; color: #15803d; }
+        .toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) 200px; gap: .75rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); }
+        .toolbar input, .toolbar select { width: 100%; min-height: 44px; border: 1px solid #cbd5e1; border-radius: .55rem; background: #fff; color: var(--ink); font: inherit; padding: 0 .8rem; }
+        .toolbar input:focus, .toolbar select:focus { outline: 3px solid #bfdbfe; border-color: var(--primary); }
+        .panel { overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); box-shadow: 0 4px 14px rgb(23 32 51 / 4%); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: .9rem .75rem; border-bottom: 1px solid #edf1f6; text-align: left; }
+        th { color: var(--muted); background: #fafbfc; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+        tbody tr:hover { background: #f8fafc; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .item-name { font-weight: 750; }
+        .description { max-width: 300px; color: var(--muted); }
+        .stock { display: inline-block; min-width: 56px; padding: .32rem .55rem; border-radius: 999px; text-align: center; background: #eff6ff; color: #1d4ed8; font-weight: 750; }
+        .stock.low { background: var(--low-stock-bg); color: var(--low-stock); }
+        .empty { padding: 3rem 1rem; color: var(--muted); text-align: center; }
+        .actions { display: flex; justify-content: space-between; align-items: center; padding: .85rem 1rem; color: var(--muted); border-top: 1px solid var(--line); }
+        @media (max-width: 680px) {
+            .layout { padding-top: 1rem; }
+            nav { overflow-x: auto; }
+            header { align-items: flex-start; flex-direction: column; }
+            .toolbar { grid-template-columns: 1fr; }
+            .item-form { grid-template-columns: 1fr; }
+            .button { width: 100%; }
+            th, td { padding-inline: .65rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+    <main class="layout">
+        <header>
+            <div>
+                <h1>Inventory items</h1>
+                <p class="subheading">Manage products, categories, quantities, and stock levels.</p>
+            </div>
+            {% if can_manage_items %}<a class="button" href="{% url 'items' %}#add-item">+ Add item</a>{% endif %}
+        </header>
+
+        {% if not require_department_selection %}
+        <section class="toolbar" aria-label="Item filters">
+            <input id="item-search" type="search" placeholder="Search items…" aria-label="Search items">
+            <select id="category-filter" aria-label="Filter by category">
+                <option value="">All categories</option>
+                {% for item in items %}
+                    {% if item.item_category %}<option value="{{ item.item_category|escape }}">{{ item.item_category }}</option>{% endif %}
+                {% endfor %}
+            </select>
+        </section>
+        {% endif %}
+
+        {% if require_department_selection %}
+        <section class="panel" aria-label="Select department">
+            <h2>Select your department</h2>
+            <p class="muted">Choose a department to view its inventory items.</p>
+            <form method="post" action="{% url 'items' %}" class="item-form">
+                {% csrf_token %}
+                <label for="department-selection">
+                    Department
+                    <select id="department-selection" name="department_selection" required>
+                        <option value="">Select department</option>
+                        {% for department_option in departments %}
+                        <option value="{{ department_option.department_name }}">{{ department_option.department_name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <div class="form-actions"><button type="submit" class="button">View Items</button></div>
+            </form>
+        </section>
+        {% endif %}
+
+        {% if not require_department_selection %}
+        <section class="panel" aria-label="Inventory list">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Size</th>
+                            <th scope="col">Department Raised From</th>
+                        </tr>
+                    </thead>
+                    <tbody id="item-table-body">
+                        {% for item in items %}
+                        <tr data-name="{{ item.item_name|lower }}" data-category="{{ item.item_category|default:''|escape }}">
+                            <td class="item-name">{{ item.item_name }}</td>
+                            <td>{{ item.item_category|default:"—" }}</td>
+                            <td>
+                                <span class="stock {% if item.quantity <= 5 %}low{% endif %}">{{ item.quantity }}</span>
+                            </td>
+                            <td>{{ item.item_size|default:"—" }}</td>
+                            <td>{{ item.department|default:"—" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td class="empty" colspan="5">No inventory items have been added yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="actions">
+                <span id="item-count">{% if items %}{{ items|length }} item(s){% else %}0 items{% endif %}</span>
+                <a href="{% url 'items' %}">Refresh list</a>
+            </div>
+        </section>
+
+        {% if can_manage_items %}
+        <section id="add-item" class="item-form" aria-label="Add new item">
+            <h2>Add New Item</h2>
+            <form method="POST" action="{% url 'home' %}">
+                {% csrf_token %}
+                {% for field in form %}
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {{ field }}
+                        {% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                    </label>
+                {% endfor %}
+                <div class="form-actions">
+                    <button type="submit" class="button">Create Item</button>
+                </div>
+            </form>
+            {% for message in messages %}
+                <p class="message-{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% endif %}
+    </main>
+
+    <script>
+        const searchInput = document.getElementById('item-search');
+        const categoryFilter = document.getElementById('category-filter');
+        const rows = [...document.querySelectorAll('#item-table-body tr[data-name]')];
+        const itemCount = document.getElementById('item-count');
+
+        function filterItems() {
+            const search = searchInput.value.trim().toLowerCase();
+            const category = categoryFilter.value;
+            let visible = 0;
+
+            rows.forEach(row => {
+                const matchesSearch = row.dataset.name.includes(search) || row.textContent.toLowerCase().includes(search);
+                const matchesCategory = !category || row.dataset.category === category;
+                const show = matchesSearch && matchesCategory;
+                row.hidden = !show;
+                if (show) visible++;
+            });
+
+            itemCount.textContent = `${visible} item${visible === 1 ? '' : 's'}`;
+        }
+
+        searchInput.addEventListener('input', filterItems);
+        categoryFilter.addEventListener('change', filterItems);
+    </script>
+</div>
+</div>
+</body>
+</html>

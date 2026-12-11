@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suppliers</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+<main>
+<header>
+    <div>
+        <h1>Suppliers</h1>
+        <p class="muted">Manage supplier contacts and account details.</p>
+    </div>
+    <a class="button" href="/api/suppliers/">Open API</a>
+</header>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Supplier</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Date added</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for supplier in suppliers %}
+            <tr>
+                <td><strong>{{ supplier.supplier_name }}</strong></td>
+                <td>{{ supplier.contact_info|default:"—" }}</td>
+                <td>
+                    {% if supplier.contact_email %}
+                    <a href="mailto:{{ supplier.contact_email }}">{{ supplier.contact_email }}</a>
+                    {% else %}—
+                    {% endif %}
+                </td>
+                <td>{{ supplier.date_added|date:"M d, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td class="empty" colspan="4">No suppliers have been added yet.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+</main>
+</div>
+</div>
+</body>
+</html>

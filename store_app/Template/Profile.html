@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Management</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+    <main>
+        <header>
+            <div>
+                <h1>Profile management</h1>
+                <p class="muted">Manage your account details.</p>
+            </div>
+        </header>
+        {% for message in messages %}
+        <p class="message-{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+        <section class="panel">
+            <h2>{{ request.user.username }}</h2>
+            <p><strong>Role:</strong> {{ account_role }}</p>
+            <form method="post" class="item-form">
+                {% csrf_token %}
+                {% for field in form %}
+                <label>{{ field.label }}{{ field }}{% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}</label>
+                {% endfor %}
+                <div class="form-actions">
+                    <button type="submit" class="button">Save Profile</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</div>
+</body>
+</html>

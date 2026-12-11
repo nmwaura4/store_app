@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+<main>
+    <h1>Store App</h1>
+    <h2>Inventory</h2>
+
+    <h2>Add an inventory item</h2>
+    {% for message in messages %}
+        <p class="message-{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+    <form class="item-form" method="post" action="{% url 'home' %}">
+        {% csrf_token %}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {{ field }}
+                {% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+            </label>
+        {% endfor %}
+        <button type="submit">Add item</button>
+    </form>
+
+    <h2>Inventory</h2>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Department Raised From</th>
+                <th scope="col">Category</th>
+                <th scope="col">Size</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.item_name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.department|default:"—" }}</td>
+                <td>{{ item.item_category|default:"—" }}</td>
+                <td>{{ item.item_size|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No items have been added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+</div>
+</div>
+</body>
+</html>

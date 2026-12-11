@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Departments</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+<main>
+<section class="item-form" id="add-department" aria-label="Add department">
+    <h2>Add department</h2>
+    <form method="post" action="{% url 'departments' %}">
+        {% csrf_token %}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {{ field }}
+                {% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+            </label>
+        {% endfor %}
+        <div class="form-actions"><button type="submit" class="button">Add Department</button></div>
+    </form>
+</section>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Department</th><th>Code</th></tr></thead><tbody>{% for department in departments %}<tr><td><strong>{{ department.department_name }}</strong></td><td><span class="code">{{ department.department_code }}</span></td></tr>{% empty %}<tr><td class="empty" colspan="2">No departments have been added yet.</td></tr>{% endfor %}</tbody></table></div></section>
+</main>
+</div>
+</div>
+</body>
+</html>

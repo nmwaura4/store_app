@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Records</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+<main>
+    <header>
+        <div>
+            <h1>Stock records</h1>
+            <p class="muted">Track quantity and recent stock updates.</p>
+        </div>
+        <a class="button" href="/api/stocks/">Open API</a>
+    </header>
+    <section class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Last updated</th>
+                    <th>Date added</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for record in stocks %}
+                <tr>
+                    <td><strong>{{ record.item.item_name }}</strong></td>
+                    <td><span class="stock {% if record.quantity <= 5 %}low{% endif %}">{{ record.quantity }}</span>
+                    </td>
+                    <td>{{ record.last_updated|date:"M d, Y H:i" }}</td>
+                    <td>{{ record.date_added|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td class="empty" colspan="4">No stock records have been added yet.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</div>
+</div>
+</body>
+</html>

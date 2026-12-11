@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+{% include "_Sidebar.html" %}
+<div class="app-content">
+<main>
+<header><div><h1>Users</h1><p class="muted">View users, departments, and roles.</p></div></header>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Username</th><th>Department</th><th>Designation</th><th>Role</th></tr></thead><tbody>{% for user in users %}<tr><td><strong>{{ user.username }}</strong></td><td>{{ user.department|default:"—" }}</td><td>{{ user.designation|default:"—" }}</td><td>{% if user.auth_user.is_superuser %}Administrator{% elif user.department|lower == "procurement" %}Procurement Staff{% elif user.auth_user.is_staff %}Staff{% else %}User{% endif %}</td></tr>{% empty %}<tr><td class="empty" colspan="4">No users have been added yet.</td></tr>{% endfor %}</tbody></table></div></section>
+</main>
+</div>
+</div>
+</body>
+</html>
