@@ -139,13 +139,19 @@ def stocks(request):
 
 @login_required
 def dashboard(request):
+    items = Item.objects.select_related("department").all()
     visible_orders = Order.objects.all()
+    visible_departments = department.objects.all().order_by("department_name")
+
     if not can_view_all_requisitions(request.user):
         profile = getattr(request.user, "store_profile", None)
-        if profile:
+        profile_department = profile.department if profile else ""
+
+        if profile_department:
+            items = items.filter(department__department_name=profile_department)
             visible_orders = visible_orders.filter(
                 created_by=request.user,
-                department__department_name=profile.department,
+                department__department_name=profile_department,
                 status__in=(
                     Order.STATUS_PENDING,
                     Order.STATUS_APPROVED,
@@ -153,15 +159,22 @@ def dashboard(request):
                     Order.STATUS_CANCELLED,
                 ),
             )
+            visible_departments = visible_departments.filter(
+                department_name=profile_department
+            )
+        else:
+            items = Item.objects.none()
+            visible_orders = Order.objects.none()
+            visible_departments = department.objects.none()
 
     context = {
-        "item_count": Item.objects.count(),
+        "item_count": items.count(),
         "order_count": visible_orders.count(),
         "supplier_count": supplier.objects.count(),
-        "low_stock_count": Item.objects.filter(quantity__lte=5).count(),
-        "recent_items": Item.objects.order_by("-id")[:5],
-        "department_count": department.objects.count(),
-        "departments": department.objects.all().order_by("department_name"),
+        "low_stock_count": items.filter(quantity__lte=5).count(),
+        "recent_items": items.order_by("-id")[:5],
+        "department_count": visible_departments.count(),
+        "departments": visible_departments,
     }
     return render(request, "Dashbord.Html", context)
 
